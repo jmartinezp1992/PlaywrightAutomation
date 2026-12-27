@@ -1,7 +1,7 @@
 const {test, expect} = require('@playwright/test');
 
 
-test.only('Browser Context First Playwright test', async ({browser})=>{
+test('Browser Context First Playwright test', async ({browser})=>{
     //playwrightcode - Javascript is asynchrons (Va ejecutando las sentencias,
     //no espera a que termine)
     //step1 -open browser
@@ -29,8 +29,46 @@ test.only('Browser Context First Playwright test', async ({browser})=>{
 
 })
 
-test('First Playwright test', async ({page})=>{
-    await page.goto("https://google.com/")
-    await expect(page).toHaveTitle("Google")
-
+test('UI Controls', async ({page})=>{
+    const userName =  page.locator('#username')
+    const signIn = page.locator('#signInBtn')
+    await page.goto("https://rahulshettyacademy.com/loginpagePractise/")
+    const dropdown = page.locator("select.form-control")
+    const documentLink = page.locator("[href*='documents-request']")
+    await dropdown.selectOption("consult")
+    await page.locator(".radiotextsty").last().click()
+    await page.locator("#okayBtn").click()
+    await expect(page.locator(".radiotextsty").last()).toBeChecked()
+   // await page.pause()
+    await page.locator("#terms").click()
+    await expect(page.locator("#terms")).toBeChecked()
+    await page.locator("#terms").uncheck()
+    expect(await page.locator("#terms").isChecked()).toBeFalsy()
+    await expect(documentLink).toHaveAttribute("class","blinkingText")
 })
+
+
+test('@Child windows hadl', async ({browser})=>
+ {
+    const context = await browser.newContext();
+    const page =  await context.newPage();
+    const userName = page.locator('#username');
+    await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
+    const documentLink = page.locator("[href*='documents-request']");
+ 
+    const [newPage]=await Promise.all(
+   [
+      context.waitForEvent('page'),//listen for any new page pending,rejected,fulfilled
+      documentLink.click(),
+   
+   ])//new page is opened
+   
+ 
+   const  text = await newPage.locator(".red").textContent();
+    const arrayText = text.split("@")
+    const domain =  arrayText[1].split(" ")[0]
+    //console.log(domain);
+    await page.locator("#username").fill(domain);
+    console.log(await page.locator("#username").inputValue());
+ 
+ })
